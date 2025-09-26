@@ -1,0 +1,11 @@
+fastapi==0.115.2
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+qrcode
+opencv-python
+opencv-contrib-python
+faiss-cpu
+sentence-transformers
+python-dotenv
+google-generativeai
+python-docx

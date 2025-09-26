@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.log
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# Environment files
+.env
+.env.*
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Node/Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+
+
+# Project data/output
+backend/data/
+logs/
+output/
+
+# IDE/editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,3 @@
+memvid
+google-generativeai
+python-dotenv

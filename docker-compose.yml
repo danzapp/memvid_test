@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GRPC_VERBOSITY=${GRPC_VERBOSITY:-ERROR}
+      - GRPC_PYTHON_LOG_LEVEL=${GRPC_PYTHON_LOG_LEVEL:-ERROR}
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+      - "9000:9000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://localhost:9000
+    ports:
+      - "4000:4000"
+    depends_on:
+      - backend
