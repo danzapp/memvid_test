@@ -81,7 +81,60 @@ Questa versione include uno scaffolding distribuibile con:
   - `package.json`, `next.config.js`
 - `docker-compose.yml` – orchestration per backend e frontend
 
-### Avvio locale (senza Docker)
+## Approccio Raccomandato: Docker Compose
+
+**IMPORTANTE**: L'applicazione è progettata per funzionare con Docker Compose. Questo è l'approccio principale e raccomandato.
+
+### Prerequisiti per Testing/Debug
+
+Se devi eseguire test o script Python locali:
+
+```bash
+# Attiva sempre il virtual environment
+source .venv/bin/activate
+
+# Installa dipendenze se necessario
+pip install requests
+
+# Ora puoi eseguire script di test
+python test_memvid_pipeline.py
+```
+
+**NOTA**: Ricordati sempre di attivare il `.venv` prima di eseguire script Python locali.
+
+### Avvio con Docker (Raccomandato)
+```bash
+docker-compose up --build
+```
+
+**Servizi disponibili:**
+- **Frontend**: http://localhost:4000 (Next.js)
+- **Backend API**: http://localhost:9000 (FastAPI)
+
+### Risoluzione Problemi Docker
+
+Se la chat restituisce "Si è verificato un errore interno":
+
+1. **Verifica che i container siano attivi:**
+   ```bash
+   docker ps
+   ```
+
+2. **Se hai modificato il codice, rebuilda i container:**
+   ```bash
+   docker-compose down
+   docker-compose up --build
+   ```
+
+3. **Controlla i log per errori specifici:**
+   ```bash
+   docker logs memvid-backend-1
+   docker logs memvid-frontend-1
+   ```
+
+### Avvio locale (Solo per sviluppo)
+**Nota**: Questo approccio è solo per sviluppo. Per produzione usa Docker.
+
 Backend (porta 9000):
 ```bash
 cd backend
@@ -97,14 +150,6 @@ cd frontend
 npm install
 npm run dev
 ```
-
-Apri: http://localhost:4000
-
-### Avvio con Docker
-```bash
-docker compose up --build
-```
-Frontend: http://localhost:4000 – Backend: http://localhost:9000
 
 ### Flusso nella UI
 1) Inserisci un `Dataset ID`
@@ -181,3 +226,42 @@ Nota: in modalità `--docker`, lo script prova ad avviare automaticamente Docker
 - Nota sui dataset: il contenuto è cumulativo per ogni `dataset_id` (i file nella cartella `sources/` vengono riusati). Se vuoi ripartire pulito:
   - Usa un nuovo `dataset_id`, oppure
   - Clicca “Reset dataset” (rimuove file sorgenti e artefatti di build), poi ricarica i file o il sample.
+
+## Risoluzione Problemi
+
+### Configurazione API Keys
+
+Assicurati di avere un file `.env` nella root del progetto:
+```bash
+GOOGLE_API_KEY=your_google_api_key_here
+GRPC_VERBOSITY=ERROR
+GRPC_PYTHON_LOG_LEVEL=ERROR
+```
+
+### Gestione Errori Chat
+
+**Messaggio**: "Si è verificato un errore interno. Per favore riprova più tardi."
+- **Causa**: Problema con l'API LLM o configurazione
+- **Soluzione**: Verifica che `GOOGLE_API_KEY` sia valida nel file `.env` e rebuilda i container
+
+**Messaggio**: "Non ho trovato informazioni specifiche su questo argomento nelle fonti disponibili."
+- **Causa**: Normale - il sistema non ha trovato contenuto rilevante
+- **Soluzione**: Carica più documenti o fai domande più specifiche sui contenuti caricati
+
+### Problemi Docker
+
+**Frontend non risponde su porta 4000:**
+```bash
+docker-compose down
+docker-compose up --build
+```
+
+**Backend non risponde su porta 9000:**
+```bash
+docker logs memvid-backend-1
+# Controlla i log per errori specifici
+```
+
+**Port mapping Docker:**
+- `4000:4000` - Frontend (host:container)
+- `9000:9000` - Backend (host:container)

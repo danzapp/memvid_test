@@ -7,8 +7,9 @@ WORKDIR /app
 
 # System deps needed by OpenCV in slim images (libGL, GLib, X libs)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-       libgl1 \
+     && apt-get install -y --no-install-recommends \
+         libgl1 \
+         ffmpeg \
        libglib2.0-0 \
        libsm6 \
        libxext6 \

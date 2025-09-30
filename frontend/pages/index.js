@@ -554,7 +554,7 @@ export default function Home() {
             {videoError ? <span className="text-sm text-destructive">{videoError}</span> : null}
             {showVideo ? (
               <div className="overflow-hidden rounded-xl border border-border/80 bg-black/60">
-                <video
+                <video crossOrigin="anonymous"
                   key={`${datasetId}-${videoVersion}`}
                   className="aspect-video w-full"
                   muted
@@ -563,8 +563,13 @@ export default function Home() {
                   autoPlay
                   preload="auto"
                   src={`${API_BASE}/api/video/${encodeURIComponent(datasetId)}?v=${videoVersion}`}
-                  onLoadedData={() => setVideoError('')}
-                  onError={() => setVideoError('Video non disponibile: riesegui “Elabora fonti”.')}
+                  onLoadedMetadata={e => console.log('🔍 Video metadata:', e.target.videoWidth, e.target.videoHeight)}
+                  onCanPlay={e => console.log('🔍 Video canPlay event')}
+                  onProgress={e => console.log('🔍 Video progress event')}
+                  onError={e => {
+                    const code = e.target.error ? e.target.error.code : 'unknown';
+                    console.error('❌ Video error code:', code);
+                  }}
                   controls
                 />
               </div>

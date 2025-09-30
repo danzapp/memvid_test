@@ -1,0 +1,101 @@
+{
+  "metadata": [
+    {
+      "id": 0,
+      "text": "La NASA, l'agenzia spaziale statunitense, \u00e8 stata fondata nel 1958 per coordinare i programmi civili di esplorazione e ricerca nello spazio.",
+      "frame": 0,
+      "length": 140
+    },
+    {
+      "id": 1,
+      "text": "La missione Apollo 11 \u00e8 atterrata sulla Luna il 20 luglio 1969 con Armstrong e Aldrin.",
+      "frame": 1,
+      "length": 86
+    },
+    {
+      "id": 2,
+      "text": "La Stazione Spaziale Internazionale (ISS) \u00e8 stata avviata nel 1998 come progetto congiunto internazionale.",
+      "frame": 2,
+      "length": 106
+    },
+    {
+      "id": 3,
+      "text": "Il telescopio spaziale Hubble ha fornito immagini straordinarie dell'universo dal 1990.",
+      "frame": 3,
+      "length": 87
+    },
+    {
+      "id": 4,
+      "text": "SpaceX ha rivoluzionato l'industria spaziale con i razzi riutilizzabili Falcon 9.",
+      "frame": 4,
+      "length": 81
+    }
+  ],
+  "chunk_to_frame": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4
+  },
+  "frame_to_chunks": {
+    "0": [
+      0
+    ],
+    "1": [
+      1
+    ],
+    "2": [
+      2
+    ],
+    "3": [
+      3
+    ],
+    "4": [
+      4
+    ]
+  },
+  "config": {
+    "qr": {
+      "version": 35,
+      "error_correction": "M",
+      "box_size": 5,
+      "border": 3,
+      "fill_color": "black",
+      "back_color": "white"
+    },
+    "codec": "h264",
+    "chunking": {
+      "chunk_size": 1024,
+      "overlap": 32
+    },
+    "retrieval": {
+      "top_k": 5,
+      "batch_size": 100,
+      "max_workers": 4,
+      "cache_size": 1000
+    },
+    "embedding": {
+      "model": "all-MiniLM-L6-v2",
+      "dimension": 384
+    },
+    "index": {
+      "type": "Flat",
+      "nlist": 100
+    },
+    "llm": {
+      "model": "gemini-2.0-flash-exp",
+      "max_tokens": 8192,
+      "temperature": 0.1,
+      "context_window": 32000
+    },
+    "chat": {
+      "max_history": 10,
+      "context_chunks": 5
+    },
+    "performance": {
+      "prefetch_frames": 50,
+      "decode_timeout": 10
+    }
+  }
+}

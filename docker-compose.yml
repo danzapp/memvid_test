@@ -5,12 +5,13 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GRPC_VERBOSITY=${GRPC_VERBOSITY:-ERROR}
       - GRPC_PYTHON_LOG_LEVEL=${GRPC_PYTHON_LOG_LEVEL:-ERROR}
+    env_file:
+      - .env
     volumes:
       - ./backend/data:/app/data
+      - ./memvid:/app/memvid  # Mount per le modifiche al codice
     ports:
       - "9000:9000"
 
@@ -18,6 +19,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        - NEXT_PUBLIC_API_BASE=http://localhost:9000
     environment:
       - NEXT_PUBLIC_API_BASE=http://localhost:9000
     ports:

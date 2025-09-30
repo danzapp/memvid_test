@@ -1,7 +1,8 @@
 import os
-from fastapi import FastAPI, UploadFile, File, HTTPException
+import logging
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from typing import List
 
 from .models import (
@@ -14,7 +15,9 @@ from .models import (
     UpdateOrderRequest,
 )
 from .tasks import task_manager
-from . import memvid_service as mv
+from . import corrected_memvid_service as mv
+
+logger = logging.getLogger(__name__)
 
 
 app = FastAPI(title="Memvid Demo API", version="0.1.0")
@@ -23,10 +26,11 @@ app = FastAPI(title="Memvid Demo API", version="0.1.0")
 FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:4000")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_ORIGIN],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"]
+    allow_origins=["http://localhost:4000", "http://localhost:3000", "*"],  # Explicit origins
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+    expose_headers=["Content-Range", "Accept-Ranges", "Content-Length"],
 )
 
 
@@ -142,13 +146,36 @@ def search(req: SearchRequest):
 
 @app.post("/api/chat")
 def chat(req: ChatRequest):
+    logger.info(f"Chat request received: dataset_id={req.dataset_id}, message='{req.message[:50]}...', provider={req.provider}")
+    
+    # Attempt to get citations
     try:
-        # Retrieve citations first (keeps UI references even in fallback mode)
         citations = mv.search_citations(req.dataset_id, req.message, top_k=req.top_k or 5)
+        logger.info(f"Citations retrieved: {len(citations)} items")
+    except Exception as cite_err:
+        logger.warning(f"search_citations failed: {cite_err}")
+        citations = []
+    
+    # Attempt to get answer via MemvidChat (with internal fallback)
+    try:
+        logger.info("Starting chat request to LLM...")
         answer = mv.chat(req.dataset_id, req.message, req.provider, req.model, req.api_key)
-        return {"answer": answer, "citations": citations}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.info(f"Chat response received: {len(answer) if answer else 0} characters")
+        
+        if not answer or answer.strip() == "":
+            answer = "Si è verificato un problema con il servizio AI. Riprova più tardi."
+    except Exception as chat_err:
+        logger.error(f"mv.chat failed: {chat_err}")
+        # Provide more specific error messages based on the error type
+        if "API" in str(chat_err) or "quota" in str(chat_err).lower():
+            answer = "Servizio temporaneamente non disponibile. Riprova tra qualche minuto."
+        elif "key" in str(chat_err).lower():
+            answer = "Problema di configurazione del servizio AI."
+        else:
+            answer = "Si è verificato un errore interno. Per favore riprova più tardi."
+    
+    logger.info("Chat request completed")
+    return {"answer": answer, "citations": citations}
 
 
 @app.get("/api/video/{dataset_id}")
@@ -156,4 +183,5 @@ def get_video(dataset_id: str):
     p = mv.video_file_path(dataset_id)
     if not p.exists():
         raise HTTPException(status_code=404, detail="Video non trovato")
-    return FileResponse(str(p), media_type="video/mp4", filename=p.name)
+    # Use built-in FileResponse which supports byte-range requests
+    return FileResponse(str(p), media_type="video/mp4")
